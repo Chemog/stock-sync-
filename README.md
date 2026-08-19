@@ -1,4 +1,4 @@
-# stock-sync-# Stock Sync
+# Stock Sync
 
 An event-driven inventory synchronization service. It ingests stock updates from suppliers/warehouse systems via verified webhooks, processes them reliably through a message queue and serverless workers, and exposes current inventory state through a GraphQL API with live subscriptions.
 
