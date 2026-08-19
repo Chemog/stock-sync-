@@ -1,0 +1,16 @@
+type StockItem {
+  sku: ID!
+  name: String!
+  quantityAvailable: Int!
+  warehouse: Warehouse!
+  lastUpdated: String!
+}
+
+type Query {
+  stockItem(sku: ID!): StockItem
+  stockItems(warehouseId: ID, lowStockThreshold: Int): [StockItem!]!
+}
+
+type Subscription {
+  stockUpdated(sku: ID): StockItem!
+}
