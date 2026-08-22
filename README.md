@@ -48,19 +48,30 @@ Supplier/WMS ──webhook──▶ Ingress API (HMAC signature verification)
 ```
 stock-sync/
 ├── src/
-│   ├── webhook-handler.js     # verifies signature, pushes to SQS
-│   ├── stock-worker.js        # SQS consumer, retry/backoff, idempotency
+│   ├── server.js               # Express + Apollo Server + WS subscriptions - the entry point
+│   ├── webhook-handler.js      # verifies signature, pushes to queue
+│   ├── stock-worker.js         # queue consumer, retry/backoff, idempotency, publishes updates
 │   ├── graphql/
 │   │   ├── schema.graphql
 │   │   └── resolvers.js
 │   └── lib/
 │       ├── verifySignature.js
-│       └── backoff.js
-├── infra/                     # Terraform / SAM templates
+│       ├── backoff.js
+│       ├── queue.js            # in-memory stand-in for SQS (local dev)
+│       ├── inventoryDb.js      # in-memory stand-in for DynamoDB/Postgres (local dev)
+│       └── pubsub.js
 ├── tests/
+│   └── stock-sync.test.js
+├── infra/                      # placeholder - add Terraform/SAM here for real deployment
 ├── .env.example
 └── README.md
 ```
+
+**Local dev vs. production:** `queue.js` and `inventoryDb.js` are in-memory implementations so the whole
+service runs with `npm install && npm run dev` and no AWS account. For a real deployment, swap
+`InMemoryQueue` for the AWS SDK's SQS client and `InventoryDb` for DynamoDB/Postgres — both keep
+the same method shapes (`sendMessage`/`onBatch`, `getBySku`/`list`/`upsertStock`) so it's a
+same-file swap, not a rewrite.
 
 ## Getting started
 
@@ -95,11 +106,16 @@ DATABASE_URL=your-database-connection-string
 npm run dev
 ```
 
-This starts the webhook ingress endpoint and the GraphQL server locally. If using LocalStack for SQS, start it first:
+This starts everything on one process — no AWS account or LocalStack needed for local dev:
 
-```bash
-docker-compose up -d localstack
 ```
+GraphQL (queries/mutations): http://localhost:4000/graphql
+GraphQL (subscriptions, ws): ws://localhost:4000/graphql
+Webhook ingress:             http://localhost:4000/webhooks/stock
+```
+
+It comes seeded with three SKUs across the Nairobi, Mombasa, and Kisumu warehouses so you can
+query and subscribe immediately without sending a webhook first.
 
 ### Run tests
 

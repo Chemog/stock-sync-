@@ -1,3 +1,9 @@
+type Warehouse {
+  id: ID!
+  name: String!
+  city: String!
+}
+
 type StockItem {
   sku: ID!
   name: String!

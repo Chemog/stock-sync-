@@ -1,4 +1,5 @@
-// resolvers.js
+const STOCK_UPDATED = 'STOCK_UPDATED';
+
 const resolvers = {
   Query: {
     stockItem: (_, { sku }, { dataSources }) => dataSources.inventory.getBySku(sku),
@@ -8,7 +9,9 @@ const resolvers = {
   Subscription: {
     stockUpdated: {
       subscribe: (_, { sku }, { pubsub }) =>
-        pubsub.asyncIterator(sku ? `STOCK_UPDATED.${sku}` : 'STOCK_UPDATED'),
+        pubsub.asyncIterator(sku ? `${STOCK_UPDATED}.${sku}` : STOCK_UPDATED),
     },
   },
 };
+
+module.exports = { resolvers, STOCK_UPDATED };
